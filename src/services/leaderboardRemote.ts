@@ -29,6 +29,24 @@ export const submitScore = async (me: MyScore): Promise<void> => {
   }
 };
 
+/**
+ * Ask the server to remove my leaderboard row (consent withdrawal). Best-effort:
+ * stops nothing if the worker has no delete route yet. Future submissions are
+ * already prevented client-side by the consent gate.
+ */
+export const removeScore = async (): Promise<void> => {
+  if (!BASE) return;
+  try {
+    const deviceId = await getDeviceId();
+    await fetch(`${BASE}/score`, {
+      method: 'DELETE',
+      headers: { 'X-Device-Id': deviceId },
+    });
+  } catch {
+    // offline / route not deployed — harmless; client no longer submits.
+  }
+};
+
 /** Fetch the top players by the given metric. Returns [] when unavailable. */
 export const fetchTop = async (
   by: 'xp' | 'streak' | 'totalMinutes',

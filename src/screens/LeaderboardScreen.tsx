@@ -8,12 +8,17 @@ import { COLORS, FONTS, GRADIENTS, RADIUS, SPACING } from '../constants/theme';
 import { ZODIAC_SIGNS } from '../constants/zodiac';
 import { UserProfile } from '../types';
 import { buildLeaderboard, LeaderboardUser } from '../services/leaderboard';
-import { remoteLeaderboardEnabled, submitScore, fetchTop } from '../services/leaderboardRemote';
-import { getStreak, getTotalMeditationMinutes } from '../services/storage';
+import { remoteLeaderboardEnabled, submitScore, fetchTop, removeScore } from '../services/leaderboardRemote';
+import {
+  getStreak, getTotalMeditationMinutes,
+  getLeaderboardConsent, setLeaderboardConsent, getLeaderboardName, setLeaderboardName,
+  LeaderboardConsent,
+} from '../services/storage';
 import { getXp } from '../services/gamification';
 import { useI18n } from '../i18n';
 import { signName } from '../constants/localize';
 import { useContentBottomPadding } from '../constants/layout';
+import LeaderboardConsentModal from '../components/LeaderboardConsentModal';
 
 interface Props {
   profile: UserProfile;
@@ -28,16 +33,25 @@ export default function LeaderboardScreen({ profile }: Props) {
   const [users, setUsers] = useState<LeaderboardUser[]>([]);
   const [isSample, setIsSample] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
+  const [consent, setConsent] = useState<LeaderboardConsent>(null);
+  const [displayName, setDisplayName] = useState(profile.name);
+  const [showConsent, setShowConsent] = useState(false);
 
   const load = useCallback(async () => {
-    const [streak, totalMinutes, xp] = await Promise.all([
+    const [streak, totalMinutes, xp, storedConsent, savedName] = await Promise.all([
       getStreak(),
       getTotalMeditationMinutes(),
       getXp(),
+      getLeaderboardConsent(),
+      getLeaderboardName(),
     ]);
+    setConsent(storedConsent);
+    const name = savedName || profile.name;
+    setDisplayName(name);
+
     const me: LeaderboardUser = {
       id: 'me',
-      name: profile.name,
+      name,
       zodiac: profile.zodiacSign,
       streak,
       totalMinutes,
@@ -49,11 +63,20 @@ export default function LeaderboardScreen({ profile }: Props) {
     // sample users there, so a shipped build shows only real people (even while
     // the board is still filling up, or if the fetch fails, we show just you).
     if (remoteLeaderboardEnabled()) {
-      await submitScore(me);
+      // GDPR: only publish an identifiable name + sign + stats once the user
+      // has explicitly opted in. Reading the public board needs no consent.
+      if (storedConsent === 'granted') {
+        await submitScore(me);
+      } else if (storedConsent === null) {
+        setShowConsent(true); // first visit: ask before anything leaves the device
+      }
       const remote = await fetchTop(tab);
-      const rows = remote.length > 0
+      const others = remote.filter((u) => !u.isCurrentUser);
+      // Show the board plus your own row. When opted in you appear in `remote`
+      // already; otherwise your row is local-only and nothing was submitted.
+      const rows = storedConsent === 'granted'
         ? (remote.some((u) => u.isCurrentUser) ? remote : [...remote, me])
-        : [me];
+        : [...others, me];
       setUsers(rows.sort((a, b) => b[tab] - a[tab]));
       setIsSample(false);
       return;
@@ -64,6 +87,22 @@ export default function LeaderboardScreen({ profile }: Props) {
   }, [profile, tab]);
 
   useEffect(() => { load(); }, [load]);
+
+  const onJoin = async (name: string) => {
+    await setLeaderboardName(name);
+    await setLeaderboardConsent('granted');
+    setShowConsent(false);
+    await load();
+  };
+
+  const onDecline = async () => {
+    const wasOnBoard = consent === 'granted';
+    await setLeaderboardConsent('declined');
+    setConsent('declined');
+    setShowConsent(false);
+    if (wasOnBoard) { await removeScore(); } // best-effort row removal
+    await load();
+  };
 
   const onRefresh = async () => {
     setRefreshing(true);
@@ -157,8 +196,29 @@ export default function LeaderboardScreen({ profile }: Props) {
         </View>
 
         {isSample && <Text style={styles.footnote}>{t('leaderboard.sampleNote')}</Text>}
+
+        {remoteLeaderboardEnabled() && consent === 'declined' && (
+          <TouchableOpacity onPress={() => setShowConsent(true)} activeOpacity={0.7}>
+            <Text style={[styles.footnote, styles.footnoteLink]}>{t('leaderboard.notListed')}</Text>
+          </TouchableOpacity>
+        )}
+        {remoteLeaderboardEnabled() && consent === 'granted' && (
+          <TouchableOpacity onPress={() => setShowConsent(true)} activeOpacity={0.7}>
+            <Text style={[styles.footnote, styles.footnoteLink]}>{t('leaderboard.manageVisibility')}</Text>
+          </TouchableOpacity>
+        )}
+
         <Text style={styles.footnote}>{t('leaderboard.footnote')}</Text>
       </ScrollView>
+
+      <LeaderboardConsentModal
+        visible={showConsent}
+        initialName={displayName}
+        isOnBoard={consent === 'granted'}
+        onConfirm={onJoin}
+        onDecline={onDecline}
+        onCancel={() => setShowConsent(false)}
+      />
     </LinearGradient>
   );
 }
@@ -210,4 +270,5 @@ const styles = StyleSheet.create({
     fontFamily: FONTS.regular, fontSize: 12, color: COLORS.textDim,
     textAlign: 'center', marginTop: SPACING.lg,
   },
+  footnoteLink: { color: COLORS.primaryLight, textDecorationLine: 'underline' },
 });

@@ -29,7 +29,11 @@ const KEYS = {
   CLARA_FAB_POS: 'clarmind_clara_fab_pos',
   NOTIF_ASKED: 'clarmind_notif_asked',
   ACTIVE_SESSION: 'clarmind_active_session',
+  LEADERBOARD_CONSENT: 'clarmind_leaderboard_consent', // 'granted' | 'declined'
+  LEADERBOARD_NAME: 'clarmind_leaderboard_name', // chosen display name / nickname
 };
+
+export type LeaderboardConsent = 'granted' | 'declined' | null;
 
 export interface InProgressSession {
   patternId: string;
@@ -352,4 +356,27 @@ export const incrementClaraCount = async (): Promise<number> => {
   const count = (await getClaraCount()) + 1;
   await AsyncStorage.setItem(KEYS.CLARA_COUNT, JSON.stringify({ date: today, count }));
   return count;
+};
+
+// --- Leaderboard consent (GDPR) ---------------------------------------------
+// The remote leaderboard publishes an identifiable display name + sign + stats
+// to other users, so we never submit a score until the user has explicitly
+// opted in. `null` = not yet asked, 'granted' = opted in, 'declined' = opted out.
+export const getLeaderboardConsent = async (): Promise<LeaderboardConsent> => {
+  const v = await AsyncStorage.getItem(KEYS.LEADERBOARD_CONSENT);
+  return v === 'granted' || v === 'declined' ? v : null;
+};
+
+export const setLeaderboardConsent = async (v: 'granted' | 'declined'): Promise<void> => {
+  await AsyncStorage.setItem(KEYS.LEADERBOARD_CONSENT, v);
+};
+
+/** The name the user chose to show on the leaderboard (may be a nickname). */
+export const getLeaderboardName = async (): Promise<string | null> => {
+  const v = await AsyncStorage.getItem(KEYS.LEADERBOARD_NAME);
+  return v && v.trim() ? v : null;
+};
+
+export const setLeaderboardName = async (name: string): Promise<void> => {
+  await AsyncStorage.setItem(KEYS.LEADERBOARD_NAME, name.trim());
 };
