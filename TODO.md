@@ -7,6 +7,33 @@
 
 ---
 
+## 0. Launch checklist — open items (added 2026-12-02)
+
+Everything code-side for a compliant launch is done; what remains is external
+accounts, deploys and decisions only George can do. Full rationale in
+`legal/COMPLIANCE.md`. Check off as completed.
+
+**GDPR / compliance**
+- [ ] Confirm the **data controller** identity (George personally vs a company) + a reachable address; put it in Privacy + Terms.
+- [ ] Make **`stillnova.support@gmail.com`** a monitored inbox and the single support contact everywhere (reconcile the `george.pecherle@gmail.com` in `STORE_LISTING.md`).
+- [ ] Confirm the **Supabase project region** (data residency) and keep provider **DPAs / transfer terms** on file (Google, Cloudflare, Supabase, RevenueCat, PostHog).
+- [ ] **Independent legal review** of Terms + Privacy + `COMPLIANCE.md` before the EU launch.
+
+**Infra / deploys**
+- [ ] `wrangler deploy` the hardened **AI proxy** (set `APP_KEY` secret + create `RATE_KV`), then rebuild the app with `EXPO_PUBLIC_AI_APP_KEY`.
+- [ ] `wrangler deploy` the **leaderboard-worker** (score sanitization + 1-write/min rate limit from #11).
+- [ ] Add a **`DELETE /score`** route to the leaderboard-worker (keyed by `X-Device-Id`) + `wrangler deploy`, so in-app "Leave leaderboard" also removes the existing row (`removeScore()` already calls it; currently 404s gracefully).
+- [ ] Run **`supabase/user_data.sql`** (cloud sync) and **`supabase/delete_user.sql`** (account deletion) in the Supabase SQL editor if not already applied.
+- [ ] Create **store products + a RevenueCat offering** (annual + monthly) in App Store Connect / Play Console so the paywall shows real plans.
+- [ ] (optional) Activate **PostHog** (`EXPO_PUBLIC_POSTHOG_KEY`) for analytics; add a **Sentry DSN** for crash reporting.
+
+**Release**
+- [ ] **Bump the version** (`app.json` `versionCode` 10 -> 11, e.g. `version` 1.7.4) — the committed code now has the leaderboard consent, onboarding age gate, chat-sync exclusion and geocoder-disclosure fix that the last built AAB (vc10) does NOT.
+- [ ] **Rebuild + upload** the production AAB to the Play **testing track**, verify, then **promote to Production** (see the release flow in `SHIPPING.md` §5).
+- [ ] #9 remainder (iOS only): **Sign in with Apple** — needs the Apple Developer account.
+
+---
+
 ## 1. Architecture snapshot (current state)
 
 **Local-first, zero-backend.** Everything persists in AsyncStorage under `clarmind_*` keys. The only network calls are to Gemini (daily content, Clara chat, weekly reflection — all language-aware). Soundscapes are procedurally-generated WAVs bundled in `assets/sounds/` (offline). Full EN/RO i18n via `src/i18n/`. See `CLAUDE.md` for the current file-by-file layout.
