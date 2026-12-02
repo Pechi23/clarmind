@@ -59,8 +59,8 @@
   <h3>3. Optional account &amp; backup — Supabase</h3>
   <p>If you create an account (email/password or Sign in with Google/Apple), we use <strong>Supabase</strong> to manage sign-in and to store a <strong>backup of your app data</strong> (profile, birth details, sessions, moods, streaks and stats) so you can restore it on another device. Your <strong>Clara chat history is not included in this backup</strong> — those conversations stay on your device only and are never uploaded to your account. This data is tied to your account and protected so only you can access it. It is used only for backup and restore, not for advertising. You can sign out at any time, and you can ask us to delete your account and its backup (see Contact). If you never create an account, none of this applies and your data stays on your device.</p>
 
-  <h3>4. Birth chart — OpenStreetMap Nominatim</h3>
-  <p>If you generate a birth chart, the <strong>birth city you enter</strong> is sent to the OpenStreetMap Nominatim service to look up coordinates. The result is cached on your device.</p>
+  <h3>4. Birth chart — Photon geocoding (OpenStreetMap data)</h3>
+  <p>If you generate a birth chart, the <strong>birth city you enter</strong> is sent to the <strong>Photon</strong> geocoding service (<code>photon.komoot.io</code>, based on OpenStreetMap data) to look up coordinates. The result is cached on your device.</p>
 
   <h3>5. Purchases — the app store &amp; RevenueCat</h3>
   <p>Purchases are handled by Apple’s App Store / Google Play and by RevenueCat. We receive your <strong>purchase/subscription status</strong> to unlock features — not your card or payment details.</p>
