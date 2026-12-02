@@ -1,13 +1,15 @@
 // Cloud sync of the user's data to Supabase (only when signed in). Reuses the
-// backup serializer: the whole `clarmind_*` state (birth details, streaks,
-// sessions, moods, prefs, AND the leaderboard device id) is stored as one JSON
-// blob per user, so restoring on a new device brings back progress and keeps the
-// same leaderboard identity. Newest-wins between device and cloud.
+// backup serializer: the `clarmind_*` state (birth details, streaks, sessions,
+// moods, prefs, AND the leaderboard device id) is stored as one JSON blob per
+// user, so restoring on a new device brings back progress and keeps the same
+// leaderboard identity. Newest-wins between device and cloud. Clara chat history
+// is excluded (see LOCAL_ONLY_KEYS / stripLocalOnly) — sensitive transcripts stay
+// on the device and never reach Supabase.
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { supabase, getCurrentUser } from './auth';
 import { exportData, restoreState, BACKUP_VERSION } from './backup';
 import { resetDeviceIdCache } from './deviceId';
-import { decideSync, mergeBlobs, Blob } from './syncLogic';
+import { decideSync, mergeBlobs, stripLocalOnly, Blob } from './syncLogic';
 
 const TABLE = 'user_data';
 const LAST_SYNC = 'clarmind_last_sync';
@@ -45,6 +47,7 @@ export const pushUserData = async (): Promise<boolean> => {
   if (!user) return false;
   const now = Date.now();
   const blob = JSON.parse(await exportData());
+  blob.data = stripLocalOnly(blob.data || {}); // never upload chat history
   const { error } = await supabase
     .from(TABLE)
     .upsert({ user_id: user.id, data: blob, updated_at: new Date(now).toISOString() });
@@ -83,18 +86,23 @@ export const syncOnLogin = async (): Promise<SyncResult> => {
 
   const lastSync = await getLastSync();
   const preferCloud = cloud.updatedAt > lastSync; // cloud is newer than our last sync
-  const cloudMap = blobDataOf(cloud.data);
+  // Drop chat history from the cloud side so it is never pulled down (and any
+  // chat left in an older cloud blob gets purged on the push below). Local chat
+  // stays in `localMap`, so the merge keeps it and restoreState rewrites it.
+  const cloudMap = stripLocalOnly(blobDataOf(cloud.data));
   const merged = mergeBlobs(localMap, cloudMap, preferCloud);
 
   // Write the merged state locally (trusted: keep the account's device identity).
+  // `merged` still carries local chat, so the device keeps its transcripts.
   await restoreState(merged, { trusted: true });
   resetDeviceIdCache();
 
-  // Push the merged union back so the cloud copy also has everything.
+  // Push the merged union back so the cloud copy also has everything — minus the
+  // local-only keys (chat), so Supabase never stores chat transcripts.
   const now = Date.now();
   const { error } = await supabase.from(TABLE).upsert({
     user_id: user.id,
-    data: { app: 'clarmind', version: BACKUP_VERSION, exportedAt: new Date(now).toISOString(), data: merged },
+    data: { app: 'clarmind', version: BACKUP_VERSION, exportedAt: new Date(now).toISOString(), data: stripLocalOnly(merged) },
     updated_at: new Date(now).toISOString(),
   });
   if (!error) await setLastSync(now);

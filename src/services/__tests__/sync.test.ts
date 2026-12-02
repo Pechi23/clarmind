@@ -1,4 +1,4 @@
-import { decideSync, mergeBlobs } from '../syncLogic';
+import { decideSync, mergeBlobs, stripLocalOnly } from '../syncLogic';
 
 describe('mergeBlobs (no data loss between two devices)', () => {
   const arr = (xs: any[]) => JSON.stringify(xs);
@@ -47,6 +47,41 @@ describe('mergeBlobs (no data loss between two devices)', () => {
     expect(sessions).toContain('B-offline'); // not wiped
     expect(sessions).toContain('A');
     expect(merged.clarmind_xp_total).toBe('150');
+  });
+});
+
+describe('stripLocalOnly (chat history never leaves the device)', () => {
+  it('removes chat history but keeps everything else', () => {
+    const blob = {
+      clarmind_user_profile: '{"name":"A"}',
+      clarmind_chat_history: '[{"role":"user","text":"private"}]',
+      clarmind_xp_total: '100',
+    };
+    const out = stripLocalOnly(blob);
+    expect(out.clarmind_chat_history).toBeUndefined();
+    expect(out.clarmind_user_profile).toBe('{"name":"A"}');
+    expect(out.clarmind_xp_total).toBe('100');
+  });
+
+  it('does not mutate the input blob', () => {
+    const blob = { clarmind_chat_history: '[]' };
+    stripLocalOnly(blob);
+    expect(blob.clarmind_chat_history).toBe('[]');
+  });
+
+  it('is a no-op when there is no chat history', () => {
+    expect(stripLocalOnly({ clarmind_streak: '3' })).toEqual({ clarmind_streak: '3' });
+  });
+
+  it('local chat survives a sync: merge the local map, strip only the cloud side', () => {
+    // What syncOnLogin does: local map still has chat, cloud map is stripped.
+    const localMap = { clarmind_chat_history: '[{"text":"mine"}]', clarmind_xp_total: '50' };
+    const cloudMap = stripLocalOnly({ clarmind_chat_history: '[{"text":"old-cloud"}]', clarmind_xp_total: '40' });
+    const merged = mergeBlobs(localMap, cloudMap, true);
+    // Device keeps its own transcripts...
+    expect(JSON.parse(merged.clarmind_chat_history)).toEqual([{ text: 'mine' }]);
+    // ...and the copy pushed back to the cloud carries no chat at all.
+    expect(stripLocalOnly(merged).clarmind_chat_history).toBeUndefined();
   });
 });
 

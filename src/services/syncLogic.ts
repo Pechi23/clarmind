@@ -9,6 +9,19 @@ export const decideSync = (cloudUpdatedAt: number | null, lastSync: number): 're
 
 export type Blob = Record<string, string>;
 
+// Keys that must NEVER leave the device via cloud sync. Clara chat transcripts
+// are sensitive (mental-health-adjacent), so they stay local-only: not uploaded
+// to Supabase and not restored from it. They still live on the device and in a
+// manual (clipboard) backup the user makes themselves.
+export const LOCAL_ONLY_KEYS = ['clarmind_chat_history'];
+
+/** Return a copy of a blob with the local-only (never-synced) keys removed. */
+export const stripLocalOnly = (blob: Blob): Blob => {
+  const out: Blob = { ...(blob || {}) };
+  for (const k of LOCAL_ONLY_KEYS) delete out[k];
+  return out;
+};
+
 // Append-only collections: union both sides so nothing is ever dropped.
 const ARRAY_UNION_KEYS = [
   'clarmind_meditation_sessions',
