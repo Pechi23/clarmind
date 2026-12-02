@@ -2,7 +2,7 @@
   "expo": {
     "name": "Stillnova",
     "slug": "clarmind",
-    "version": "1.7.3",
+    "version": "1.7.4",
     "scheme": "clarmind",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -28,7 +28,7 @@
         "backgroundColor": "#0f0c29"
       },
       "package": "com.stillnova.app",
-      "versionCode": 10,
+      "versionCode": 11,
       "edgeToEdgeEnabled": true,
       "softwareKeyboardLayoutMode": "pan"
     },

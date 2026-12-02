@@ -28,7 +28,7 @@ accounts, deploys and decisions only George can do. Full rationale in
 - [ ] (optional) Activate **PostHog** (`EXPO_PUBLIC_POSTHOG_KEY`) for analytics; add a **Sentry DSN** for crash reporting.
 
 **Release**
-- [ ] **Bump the version** (`app.json` `versionCode` 10 -> 11, e.g. `version` 1.7.4) — the committed code now has the leaderboard consent, onboarding age gate, chat-sync exclusion and geocoder-disclosure fix that the last built AAB (vc10) does NOT.
+- [x] **Bump the version** — DONE 2026-12-02: `app.json` + `package.json` to **1.7.4**, `versionCode` **11**. The committed code has the leaderboard consent, onboarding age gate, chat-sync exclusion and geocoder-disclosure fix that the last built AAB (1.7.3 / vc10) does NOT. Next: rebuild the AAB.
 - [ ] **Rebuild + upload** the production AAB to the Play **testing track**, verify, then **promote to Production** (see the release flow in `SHIPPING.md` §5).
 - [ ] #9 remainder (iOS only): **Sign in with Apple** — needs the Apple Developer account.
 
