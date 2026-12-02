@@ -24,6 +24,7 @@ export const en = {
     goalTitle: 'What brings\nyou here?',
     goalSubtitle: "We'll shape your daily guidance around this.",
     start: 'Start my journey ✦',
+    consentLabel: "I'm 16 or older and I agree to the Terms and Privacy Policy.",
     languagePrompt: 'Language',
     langTitle: 'Choose your\nlanguage',
     langSubtitle: 'You can change this anytime in your profile.',

@@ -31,6 +31,7 @@ const KEYS = {
   ACTIVE_SESSION: 'clarmind_active_session',
   LEADERBOARD_CONSENT: 'clarmind_leaderboard_consent', // 'granted' | 'declined'
   LEADERBOARD_NAME: 'clarmind_leaderboard_name', // chosen display name / nickname
+  LEGAL_ACCEPTED: 'clarmind_legal_accepted', // ISO timestamp the Terms + Privacy were accepted
 };
 
 export type LeaderboardConsent = 'granted' | 'declined' | null;
@@ -379,4 +380,15 @@ export const getLeaderboardName = async (): Promise<string | null> => {
 
 export const setLeaderboardName = async (name: string): Promise<void> => {
   await AsyncStorage.setItem(KEYS.LEADERBOARD_NAME, name.trim());
+};
+
+// --- Legal acceptance (GDPR / store policy) ---------------------------------
+// Records when the user confirmed they are 16+ and accepted the Terms + Privacy
+// Policy at onboarding, so we keep a timestamped proof of consent.
+export const getLegalAccepted = async (): Promise<string | null> => {
+  return AsyncStorage.getItem(KEYS.LEGAL_ACCEPTED);
+};
+
+export const setLegalAccepted = async (): Promise<void> => {
+  await AsyncStorage.setItem(KEYS.LEGAL_ACCEPTED, new Date().toISOString());
 };

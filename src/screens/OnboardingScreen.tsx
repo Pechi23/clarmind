@@ -1,13 +1,14 @@
 import React, { useState } from 'react';
 import {
   View, Text, TextInput, TouchableOpacity, StyleSheet,
-  ScrollView, Dimensions,
+  ScrollView, Dimensions, Linking,
 } from 'react-native';
 import { useKeyboardHeight } from '../hooks/useKeyboardHeight';
 import { LinearGradient } from 'expo-linear-gradient';
 import { COLORS, FONTS, GRADIENTS, RADIUS, SPACING } from '../constants/theme';
 import { ZODIAC_SIGNS, ZodiacInfo } from '../constants/zodiac';
-import { saveUserProfile } from '../services/storage';
+import { saveUserProfile, setLegalAccepted } from '../services/storage';
+import { PRIVACY_URL, TERMS_URL } from '../constants/legal';
 import { capture } from '../services/analytics';
 import { UserProfile, UserGoal } from '../types';
 import { useI18n, LANGUAGES } from '../i18n';
@@ -33,13 +34,14 @@ export default function OnboardingScreen({ onComplete }: Props) {
   const [name, setName] = useState('');
   const [selectedZodiac, setSelectedZodiac] = useState<ZodiacInfo | null>(null);
   const [selectedGoal, setSelectedGoal] = useState<UserGoal | null>(null);
+  const [accepted, setAccepted] = useState(false);
 
   const handleNameNext = () => {
     if (name.trim().length >= 2) setStep(2);
   };
 
   const handleFinish = async () => {
-    if (!selectedZodiac || !selectedGoal) return;
+    if (!selectedZodiac || !selectedGoal || !accepted) return;
     const profile: UserProfile = {
       name: name.trim(),
       zodiacSign: selectedZodiac.name,
@@ -47,6 +49,7 @@ export default function OnboardingScreen({ onComplete }: Props) {
       onboardingComplete: true,
     };
     await saveUserProfile(profile);
+    await setLegalAccepted(); // record age + Terms/Privacy acceptance (proof of consent)
     capture('onboarding_complete', { goal: selectedGoal, zodiac: selectedZodiac.name });
     onComplete();
   };
@@ -112,9 +115,28 @@ export default function OnboardingScreen({ onComplete }: Props) {
             </View>
             <View style={styles.bottomBar}>
               <TouchableOpacity
-                style={[styles.button, !selectedGoal && styles.buttonDisabled]}
+                style={styles.consentRow}
+                onPress={() => setAccepted((a) => !a)}
+                activeOpacity={0.7}
+              >
+                <View style={[styles.checkbox, accepted && styles.checkboxOn]}>
+                  {accepted && <Text style={styles.checkboxTick}>✓</Text>}
+                </View>
+                <Text style={styles.consentText}>{t('onboarding.consentLabel')}</Text>
+              </TouchableOpacity>
+              <View style={styles.legalLinks}>
+                <TouchableOpacity onPress={() => Linking.openURL(TERMS_URL)} hitSlop={8}>
+                  <Text style={styles.legalLink}>{t('legal.terms')}</Text>
+                </TouchableOpacity>
+                <Text style={styles.legalDot}> · </Text>
+                <TouchableOpacity onPress={() => Linking.openURL(PRIVACY_URL)} hitSlop={8}>
+                  <Text style={styles.legalLink}>{t('legal.privacy')}</Text>
+                </TouchableOpacity>
+              </View>
+              <TouchableOpacity
+                style={[styles.button, (!selectedGoal || !accepted) && styles.buttonDisabled]}
                 onPress={handleFinish}
-                disabled={!selectedGoal}
+                disabled={!selectedGoal || !accepted}
                 activeOpacity={0.8}
               >
                 <LinearGradient colors={GRADIENTS.button} style={styles.buttonGradient}>
@@ -395,4 +417,30 @@ const styles = StyleSheet.create({
     paddingTop: SPACING.md,
     backgroundColor: COLORS.background,
   },
+  consentRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: SPACING.sm,
+    marginBottom: SPACING.sm,
+  },
+  checkbox: {
+    width: 22, height: 22, borderRadius: 6,
+    borderWidth: 1.5, borderColor: 'rgba(255,255,255,0.3)',
+    alignItems: 'center', justifyContent: 'center', marginTop: 1,
+  },
+  checkboxOn: { backgroundColor: COLORS.primary, borderColor: COLORS.primary },
+  checkboxTick: { color: '#1b1026', fontFamily: FONTS.bold, fontSize: 14 },
+  consentText: {
+    flex: 1, fontFamily: FONTS.regular, fontSize: 13,
+    color: COLORS.textMuted, lineHeight: 18,
+  },
+  legalLinks: {
+    flexDirection: 'row', alignItems: 'center',
+    marginLeft: 30, marginBottom: SPACING.md,
+  },
+  legalLink: {
+    fontFamily: FONTS.semiBold, fontSize: 13,
+    color: COLORS.primaryLight, textDecorationLine: 'underline',
+  },
+  legalDot: { color: COLORS.textDim, fontSize: 13 },
 });

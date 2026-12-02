@@ -60,6 +60,7 @@ export const it: TranslationShape = {
     goalTitle: 'Cosa ti porta\nqui?',
     goalSubtitle: 'Adatteremo la guida quotidiana a questo.',
     start: 'Inizia il viaggio ✦',
+    consentLabel: 'Ho 16 anni o più e accetto i Termini e l\'Informativa sulla privacy.',
     languagePrompt: 'Lingua',
     langTitle: 'Scegli la tua\nlingua',
     langSubtitle: 'Puoi cambiarla in qualsiasi momento nel profilo.',

@@ -26,6 +26,7 @@ export const ro: TranslationShape = {
     goalTitle: 'Ce te aduce\naici?',
     goalSubtitle: 'Îți vom adapta îndrumarea zilnică în funcție de asta.',
     start: 'Începe călătoria ✦',
+    consentLabel: 'Am 16 ani sau mai mult și sunt de acord cu Termenii și Politica de confidențialitate.',
     languagePrompt: 'Limbă',
     langTitle: 'Alege-ți\nlimba',
     langSubtitle: 'O poți schimba oricând din profilul tău.',
