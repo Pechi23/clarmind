@@ -119,3 +119,97 @@ Capture these 5–6 screens in order — they tell the story:
 - Google Play: phone → min 1080 px on the short side; feature graphic 1024 × 500 px
 
 Tip: use `adb exec-out screencap -p > shot.png` on the emulator, or the device screenshot, then frame with a tool like previewed.app if desired.
+
+---
+
+## Release notes ("What's new")
+
+Google Play limits release notes to **500 characters per language**. Paste the matching
+language under Play Console → Release → each track. Play falls back to the default
+language's notes for any locale left blank, so English alone is enough to publish.
+
+### 1.7.4 (versionCode 11) — privacy & control
+
+**English**
+```
+You're in control of your privacy:
+
+• Leaderboard is now opt-in — join with your name or a nickname, stay off it entirely, and leave anytime.
+• Your Clara chats stay private on your device and are never backed up to the cloud.
+• Review and accept our Terms & Privacy Policy right from the start.
+• Clearer data disclosures and under-the-hood privacy fixes.
+
+Breathe easy. 🌙
+```
+
+**Romanian (ro)**
+```
+Tu deții controlul asupra confidențialității tale:
+
+• Clasamentul este acum opțional — intri cu numele tău sau cu un pseudonim, rămâi în afara lui sau poți ieși oricând.
+• Conversațiile cu Clara rămân private pe dispozitiv și nu mai sunt salvate în cloud.
+• Citești și accepți Termenii și Politica de confidențialitate chiar de la început.
+• Informări mai clare despre date și îmbunătățiri de confidențialitate.
+
+Respiră liniștit. 🌙
+```
+
+**Spanish (es)**
+```
+Tú controlas tu privacidad:
+
+• La clasificación ahora es opcional: únete con tu nombre o un apodo, quédate fuera o sal cuando quieras.
+• Tus conversaciones con Clara se quedan en tu dispositivo y nunca se suben a la nube.
+• Lee y acepta nuestros Términos y Política de privacidad desde el principio.
+• Información más clara sobre tus datos y mejoras de privacidad.
+
+Respira tranquilo. 🌙
+```
+
+**Italian (it)**
+```
+Il controllo della privacy è tuo:
+
+• La classifica ora è facoltativa: entra con il tuo nome o un soprannome, restane fuori o esci quando vuoi.
+• Le tue conversazioni con Clara restano sul tuo dispositivo e non vengono mai salvate nel cloud.
+• Leggi e accetta i Termini e l'Informativa sulla privacy fin dall'inizio.
+• Informazioni più chiare sui dati e miglioramenti per la privacy.
+
+Respira serenamente. 🌙
+```
+
+**French (fr)**
+```
+Vous maîtrisez votre vie privée :
+
+• Le classement est désormais facultatif : rejoignez-le avec votre nom ou un pseudo, restez en dehors ou quittez-le à tout moment.
+• Vos conversations avec Clara restent sur votre appareil et ne sont jamais sauvegardées dans le cloud.
+• Consultez et acceptez nos Conditions et notre Politique de confidentialité dès le départ.
+• Des informations plus claires sur vos données et des améliorations de confidentialité.
+```
+
+**German (de)**
+```
+Du hast deine Privatsphäre im Griff:
+
+• Die Rangliste ist jetzt freiwillig: Tritt mit deinem Namen oder einem Spitznamen bei, bleib fern oder verlasse sie jederzeit.
+• Deine Clara-Chats bleiben auf deinem Gerät und werden nie in der Cloud gesichert.
+• Lies und akzeptiere unsere Nutzungsbedingungen und Datenschutzerklärung gleich zu Beginn.
+• Klarere Datenangaben und Verbesserungen beim Datenschutz.
+
+Atme ruhig. 🌙
+```
+
+**Portuguese (pt)**
+```
+Tu controlas a tua privacidade:
+
+• A classificação é agora opcional: entra com o teu nome ou uma alcunha, fica de fora ou sai quando quiseres.
+• As tuas conversas com a Clara ficam no teu dispositivo e nunca são guardadas na nuvem.
+• Lê e aceita os Termos e a Política de Privacidade logo no início.
+• Informações mais claras sobre os dados e melhorias de privacidade.
+
+Respira tranquilo. 🌙
+```
+
+> Note: the French note omits the sign-off emoji line to stay under 500 characters (French runs longest). Drop the 🌙 line from any locale if you edit it over the limit.
