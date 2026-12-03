@@ -29,7 +29,8 @@ accounts, deploys and decisions only George can do. Full rationale in
 
 **Release**
 - [x] **Bump the version** — DONE 2026-12-02: `app.json` + `package.json` to **1.7.4**, `versionCode` **11**. The committed code has the leaderboard consent, onboarding age gate, chat-sync exclusion and geocoder-disclosure fix that the last built AAB (1.7.3 / vc10) does NOT. Next: rebuild the AAB.
-- [ ] **Rebuild + upload** the production AAB to the Play **testing track**, verify, then **promote to Production** (see the release flow in `SHIPPING.md` §5).
+- [x] **Rebuild** — DONE 2026-12-03: signed production AAB built locally (`gradlew bundleRelease`, JDK 17), versionCode 11 / 1.7.4, upload key verified (`jarsigner`: jar verified, CN=George P). At `android/app/build/outputs/bundle/release/app-release.aab`, copied to `Stillnova-1.7.4.aab`. (Build note: the Android Studio JBR was broken — missing `lib/jvm.cfg`; used the Gradle-cached Adoptium JDK 17 instead.)
+- [ ] **Upload + promote** (George): upload `Stillnova-1.7.4.aab` to the Play **testing track**, verify, then **promote to Production** (`SHIPPING.md` §5).
 - [ ] #9 remainder (iOS only): **Sign in with Apple** — needs the Apple Developer account.
 
 ---
